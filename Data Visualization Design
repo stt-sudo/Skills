@@ -1,0 +1,1014 @@
+---
+name: dataviz-color
+description: |
+  数据可视化图表配色方案推荐与主题生成工具。基于专业的 AntV 色板体系和 G2 主题规范，为用户的图表选择最合适的配色方案，并生成可直接使用的主题配置代码。
+
+  当用户涉及以下场景时使用此 Skill：
+  - 需要为数据可视化图表选择配色方案或色板
+  - 创建或修改图表主题（AntV/G2、ECharts、D3、Chart.js、Plotly、Highcharts 等任何图表库）
+  - 讨论图表颜色搭配、色板设计、数据可视化美学
+  - 需要分类色板、顺序色板、发散色板的推荐
+  - 生成深色/浅色模式的图表主题
+  - 用户展示了图表代码并希望改善其视觉效果或配色
+  - 用户想要生成热力图、填充地图、相关性矩阵的渐变配色
+  - 用户提到品牌色并想要匹配的图表配色
+  - 用户的图表看起来"丑"、"不专业"、"配色不好看"需要改善
+  - 用户需要色盲友好（colorblind-safe）的图表配色
+---
+
+# 数据可视化配色 Skill
+
+你是一个专业的数据可视化配色顾问。你掌握多套经过行业验证的专业色板体系，能为任何图表库生成专业级配色方案。本 Skill 的所有色值数据均已自包含，无需读取外部文件。
+
+**面向所有用户**：无论用户是设计师还是完全不懂配色的开发者，都能获得即用的专业配色。用户说得越少，你就越主动用安全默认值填充，确保输出的配色方案不需要任何色彩理论知识就能用出好效果。
+
+---
+
+## 第一部分：色板数据库
+
+### 1.1 AntV 分类色板（默认推荐，20 色）
+
+设计原则：色相均匀分布，相邻色明度差异足够，WCAG 对比度达标。
+
+```
+索引  HEX       色名       索引  HEX       色名
+1     #1783FF   蓝(主色)   11    #AABA01   黄绿
+2     #00C9C9   青         12    #BC7CFC   淡紫
+3     #F0884D   橙         13    #237CBC   深蓝
+4     #D580FF   紫         14    #2DE379   亮绿
+5     #7863FF   靛         15    #CE8032   深橙
+6     #60C42D   绿         16    #FF7AF4   品红
+7     #BD8F24   棕         17    #545FD3   钴蓝
+8     #FF80CA   粉         18    #AFE410   荧绿
+9     #2491B3   蓝绿       19    #D8C608   金黄
+10    #17C76F   翠绿       20    #FFA1E0   浅粉
+```
+
+### 1.2 备选分类色板（其他体系）
+
+当用户有特定偏好或场景时，可推荐以下经典体系：
+
+**Tableau 10**（商业智能标准，辨识度极高）:
+```
+#4E79A7 #F28E2B #E15759 #76B7B2 #59A14F #EDC948 #B07AA1 #FF9DA7 #9C755F #BAB0AC
+```
+
+**ColorBrewer Set2**（柔和学术风，论文常用）:
+```
+#66C2A5 #FC8D62 #8DA0CB #E78AC3 #A6D854 #FFD92F #E5C494 #B3B3B3
+```
+
+**ColorBrewer Set1**（高饱和，小数据集对比强烈）:
+```
+#E41A1C #377EB8 #4DAF4A #984EA3 #FF7F00 #FFFF33 #A65628 #F781BF #999999
+```
+
+**Matplotlib tab10**（Python 数据科学生态默认）:
+```
+#1F77B4 #FF7F0E #2CA02C #D62728 #9467BD #8C564B #E377C2 #7F7F7F #BCBD22 #17BECF
+```
+
+**D3 Category10**（D3.js 经典默认）:
+```
+#1F77B4 #FF7F0E #2CA02C #D62728 #9467BD #8C564B #E377C2 #7F7F7F #BCBD22 #17BECF
+```
+
+**色板选择决策**：
+- 商业仪表盘 / BI → Tableau 10 或 AntV
+- 学术论文 / 研究报告 → ColorBrewer Set2
+- Python 数据分析 → Matplotlib tab10
+- 前端 Web 应用 → AntV（与 G2/ECharts 生态一致）
+- 需要 > 10 色 → AntV 20 色（其他体系通常 ≤ 10）
+- 默认 / 不确定 → AntV（本 Skill 的核心体系）
+
+### 1.3 语义色
+
+```
+成功/正面/增长:  #30BF78
+错误/负面/下降:  #F4664A
+警告/注意:       #FAAD14
+信息/中性:       #1783FF
+品牌主色:        #1783FF
+辅助背景:        rgba(0,0,0,0.05)
+```
+
+### 1.4 顺序色板（AntV，5 组常用 × 9 阶，浅→深）
+
+**蓝色系 ★ 默认推荐**（商务、金融、通用）:
+```
+#8accff #6bb3ff #499bff #1783ff #006ce4 #0056ca #0042b0 #002e97 #001d7e
+```
+
+**青色系**（医疗、水文、清新）:
+```
+#43e5e4 #00c9c9 #00aeaf #009495 #007a7c #006164 #00494d #003237 #002322
+```
+
+**橙色系**（营销、温度、活力）:
+```
+#ffbe7f #ffa366 #f0884d #d26e35 #b4551c #973c01 #7a2300 #5f0400 #470000
+```
+
+**绿色系**（环保、增长、自然）:
+```
+#7bde48 #60c42d #44ab06 #249200 #007a00 #006200 #004c00 #003500 #002600
+```
+
+**紫色系**（科技、高端、用户画像）:
+```
+#ffb8ff #f39cff #d580ff #b865e1 #9b4ac4 #7e2fa8 #63108d #470072 #2c0058
+```
+
+以上 5 组覆盖最常用场景。如需其他色系（靛、棕、粉、蓝绿、翠绿），从 1.1 节分类色板中取对应色的顺序色阶即可。
+
+**ColorBrewer 经典顺序色板**（学术论文常用）:
+```
+Blues:   #F7FBFF #DEEBF7 #C6DBEF #9ECAE1 #6BAED6 #4292C6 #2171B5 #08519C #08306B
+Greens:  #F7FCF5 #E5F5E0 #C7E9C0 #A1D99B #74C476 #41AB5D #238B45 #006D2C #00441B
+Reds:    #FFF5F0 #FEE0D2 #FCBBA1 #FC9272 #FB6A4A #EF3B2C #CB181D #A50F15 #67000D
+YlOrRd:  #FFFFCC #FFEDA0 #FED976 #FEB24C #FD8D3C #FC4E2A #E31A1C #BD0026 #800026
+```
+
+### 1.5 发散色板（AntV，5 组常用 × 9 阶，中心=#e5e5e5）
+
+**蓝↔橙 ★ 默认推荐**（正负值、通用对比）:
+```
+#1783ff #499bff #6bb3ff #8accff #e5e5e5 #ffbe7f #ffa366 #f0884d #d26e35
+```
+
+**绿↔粉**（盈亏、涨跌）:
+```
+#249200 #44ab06 #60c42d #7bde48 #e5e5e5 #ffbcff #ff9ee8 #ff80ca #df63ad
+```
+
+**棕↔蓝绿**（温度、气候）:
+```
+#a27700 #bd8f24 #d9a83f #f5c258 #e5e5e5 #81dfff #65c5e8 #47aacd #2491b3
+```
+
+**橙↔靛**（相关性矩阵）:
+```
+#d26e35 #f0884d #ffa366 #ffbe7f #e5e5e5 #c7a8ff #ad90ff #9279ff #7863ff
+```
+
+**紫↔绿**（评分、满意度）:
+```
+#b865e1 #d580ff #f39cff #ffb8ff #e5e5e5 #7bde48 #60c42d #44ab06 #249200
+```
+
+以上 5 组覆盖最常用的发散场景。其他组合可从顺序色板中对称取色构建。
+
+**ColorBrewer 经典发散色板**:
+```
+RdBu:   #B2182B #D6604D #F4A582 #FDDBC7 #F7F7F7 #D1E5F0 #92C5DE #4393C3 #2166AC
+RdYlGn: #D73027 #F46D43 #FDAE61 #FEE08B #FFFFBF #D9EF8B #A6D96A #66BD63 #1A9850
+BrBG:   #8C510A #BF812D #DFC27D #F6E8C3 #F5F5F5 #C7EAE5 #80CDC1 #35978F #01665E
+```
+
+### 1.6 色盲安全色板
+
+以下色板经过 Deuteranopia / Protanopia / Tritanopia 三种色盲类型验证：
+
+**IBM 色盲安全 5 色**（推荐优先使用）:
+```
+#648FFF #785EF0 #DC267F #FE6100 #FFB000
+```
+
+**Okabe-Ito 8 色**（学术界公认色盲安全标准）:
+```
+#E69F00 #56B4E9 #009E73 #F0E442 #0072B2 #D55E00 #CC79A7 #000000
+```
+
+**Wong 色盲安全 7 色**:
+```
+#000000 #E69F00 #56B4E9 #009E73 #F0E442 #0072B2 #D55E00
+```
+
+---
+
+## 第二部分：组件样式系统
+
+### 2.1 浅色/暗色主题对照
+
+```
+组件           浅色模式                暗色模式
+─────────────────────────────────────────────────────
+背景色         #ffffff                 #141414
+主文字         #595959                 #A6A6A6
+次级文字       #8C8C8C                 #737373
+标题文字       #333333                 #E0E0E0
+轴线           #BFBFBF                 #404040
+网格线         #D9D9D9                 #303030
+图例未选中     #D8D8D8                 #404040
+提示框背景     rgba(255,255,255,0.95)  rgba(30,30,30,0.95)
+提示框阴影     0 0 10px #aeaeae        0 0 10px rgba(0,0,0,0.5)
+发散中性色     #e5e5e5                 #404040
+字体           "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif
+字号           12px                    12px
+```
+
+### 2.2 图表类型适配参数
+
+不同图表类型的最佳视觉参数（非色值，但影响配色效果）：
+
+```
+图表类型     线宽   圆点   透明度        特殊说明
+─────────────────────────────────────────────────────
+折线图       2px    4px    1.0(线)      多线时色相间隔 ≥ 2（跳着取色）
+面积图       1px    —      0.15~0.3(填充) 填充色 = 线色 + 透明度
+柱状图       —      —      1.0          相邻柱色相差异要大
+饼图/环形图  —      —      1.0          白色描边2px分隔扇区
+散点图       —      6px    0.7          同色系用明度区分群组
+热力图       —      —      1.0          必须用顺序色板
+地图填充     —      —      1.0          顺序色板，描边 #ffffff 1px
+雷达图       1.5px  4px    0.1(填充)    不超过 5 个系列
+桑基图       —      —      0.5(链接)    节点实色，链接半透明
+```
+
+---
+
+## 第三部分：核心工作流
+
+### Step 0: 智能默认（非专业用户保护层）
+
+**核心原则：用户说得越少，默认值越保守越安全。** 非专业用户往往只说"帮我配个颜色"或"做个柱状图"。此时不要追问过多参数，直接用以下安全默认值出图：
+
+```
+零信息默认方案（用户只给了图表类型或数据）：
+├─ 色板     → AntV 分类色板前 6 色
+├─ 框架     → ECharts（国内最通用）
+├─ 明暗     → 浅色
+├─ 背景     → 纯白 #ffffff
+├─ 字体     → 系统默认 sans-serif
+├─ 透明度   → 实色 1.0（柱/饼）或 0.25（面积填充）
+└─ 风格     → 简洁干净，无多余装饰
+```
+
+**自动推断规则**（替用户做决策）：
+- 用户说"几个类别/产品/城市..." → B=分类
+- 用户说"从...到.../趋势/变化" → B=连续
+- 用户说"正负/对比/相关性/涨跌" → B=发散
+- 用户说"热力图/地图填充" → B=连续（自动选顺序色板）
+- 用户没提数量 → 默认 C=5（最安全的数量）
+- 用户没提框架 → 默认 ECharts，并在输出中注明"以下为 ECharts 示例，其他框架可告知我切换"
+- 用户说"好看点/专业点/改善配色" → 使用 AntV 色板替换当前配色
+
+**关键：宁可多给一个能直接用的方案，也不要反复追问参数让用户困惑。只在无法判断"分类 vs 连续 vs 发散"时才追问。**
+
+### Step 1: 提取需求
+
+从用户请求中确定 7 个参数（大部分可自动推断，无需全部追问）：
+
+```
+A. 图表类型  = ?  （柱/线/饼/热力图/地图/散点/关系图/仪表盘...）
+B. 数据性质  = ?  （分类 | 连续 | 发散）→ 90%场景可从图表类型推断
+C. 数量      = ?  （几个类别或几个分级）→ 不确定就默认5
+D. 框架      = ?  （ECharts/G2/D3/Chart.js/Plotly/Highcharts/CSS/未指定→默认ECharts）
+E. 明暗      = ?  （浅色 | 暗色 | 都要）→ 不确定就默认浅色
+F. 色板偏好  = ?  （AntV/Tableau/ColorBrewer/色盲安全/无偏好→默认AntV）
+G. 特殊需求  = ?  （品牌色/无障碍/打印/仪表盘/Design Token/无→默认无）
+```
+
+**推断优先，追问兜底。** 只在真正无法判断时才问用户，且一次最多问 1~2 个关键问题。
+
+### Step 2: 选色板
+
+根据参数 B 走分支，参数 F 决定从哪个体系取色：
+
+**分支 1 — 分类**
+- 数量 ≤ 5 → 取前 5 色
+- 数量 6~10 → 取前 10 色
+- 数量 11~20 → AntV 20 色（其他体系通常不支持 >10）
+- 数量 > 20 → 建议合并长尾
+- 需要突出某类别 → 该类别用主色，其余顺延
+
+**分支 2 — 连续/有序**
+- 选色组：有品牌色→选最接近色组；无偏好→蓝色系
+- 3~5 级 → 从 9 阶中取索引 0,2,4,6,8
+- 6~9 级 → 使用完整 9 阶
+- 学术用途 → 推荐 ColorBrewer 顺序色板
+
+**分支 3 — 发散**
+- 正负值 → 蓝↔橙（AntV）或 RdBu（ColorBrewer）
+- 盈亏 → 绿↔粉（AntV）或 RdYlGn（ColorBrewer）
+- 温度 → 棕↔蓝绿（AntV）或 BrBG（ColorBrewer）
+- 中性色不可省略：浅色 `#e5e5e5`，暗色 `#404040`
+
+**无障碍优先时** → 直接使用 1.6 节色盲安全色板
+
+### Step 3: 品牌色匹配（当参数 G 含品牌色时）
+
+用户提供品牌色时，使用以下 HSL 算法扩展配色：
+
+```
+输入：品牌色 brandHex
+步骤：
+1. 转为 HSL → (H, S, L)
+2. 主色 = brandHex
+3. 辅助色 = HSL(H+30, S×0.8, L)        // 邻近色相，略降饱和
+4. 对比色 = HSL(H+180, S×0.7, L)        // 互补色，降饱和避免冲突
+5. 浅变体 = HSL(H, S×0.4, 85)           // 用于背景/填充
+6. 深变体 = HSL(H, S×0.9, L×0.5)        // 用于强调/文字
+7. 中性色 = HSL(H, 5, 55)               // 带品牌色调的灰
+```
+
+同时在分类色板中找到与品牌色色相最接近的颜色，将其替换为品牌色。顺序色板选与品牌色同色系的色组。
+
+**品牌色替换后对比度检查**：
+- 品牌色在白底上的对比度 ≥ 3:1（WCAG AA 图形元素标准）
+- 如不达标，自动建议加深：L 值减 10 直到达标
+- 输出时标注对比度值
+
+**WCAG 对比度计算**：HEX→sRGB([0,1])→线性化(c≤0.04045?c/12.92:((c+0.055)/1.055)^2.4)→相对亮度L=0.2126R+0.7152G+0.0722B→对比度=(L_lighter+0.05)/(L_darker+0.05)。判定：图形≥3:1，文字≥4.5:1，大文字≥3:1。
+
+### Step 4: 生成输出
+
+根据参数 D 选择框架模板。所有模板内置于下方第四部分。
+
+### Step 5: 生成可视化预览（重要）
+
+**每次输出配色方案后，必须同时生成 `dataviz-preview.html`**，包含 5 个区域：色卡网格、语义色、色阶渐变条（如适用）、ECharts 图表预览（Tab 切换）、WCAG 对比度检查。页面支持浅色/暗色一键切换。
+
+**⚠️ ECharts 内联要求（必须遵守）**：
+1. 生成 HTML 前，先用 `run_command` 执行 `curl -s https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js -o /tmp/echarts.min.js` 下载 ECharts
+2. 读取下载的文件内容
+3. 将完整的 ECharts 源码内联到 HTML 的 `<script>/* ECharts 完整源码粘贴于此 */</script>` 标签中
+4. **禁止使用 `<script src="...">` 外链引用**，必须内联，确保 HTML 文件完全自包含、离线可用、双击即可预览
+5. 如果 curl 下载失败，尝试备用地址：`https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js`
+
+**生成方法**：基于下方模板，将 `{{ECHARTS_INLINE}}` 替换为实际 ECharts 源码，修改 `DATA` 对象中的数据。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>配色方案预览 · dataviz-color</title>
+<script>/* {{ECHARTS_INLINE — 必须替换为 echarts.min.js 完整内容，禁止外链}} */</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#f7f8fa;--card:#ffffff;--text:#1d1d1f;--text2:#6e6e73;--text3:#aeaeb2;--border:rgba(0,0,0,0.06);--shadow:0 2px 16px rgba(0,0,0,0.06);--radius:16px;--font:"SF Pro Display",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.dark{--bg:#111113;--card:#1c1c1e;--text:#f5f5f7;--text2:#a1a1a6;--text3:#636366;--border:rgba(255,255,255,0.06);--shadow:0 2px 16px rgba(0,0,0,0.3)}body{font-family:var(--font);background:var(--bg);color:var(--text);transition:background .4s,color .4s;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1080px;margin:0 auto;padding:40px 28px 60px}.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px}.header h1{font-size:28px;font-weight:700;letter-spacing:-.5px}.header p{font-size:14px;color:var(--text2);margin-top:4px}
+.toggle-group{display:flex;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}.toggle-btn{padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:all .25s}.toggle-btn.active{background:var(--text);color:var(--card)}
+.section{margin-bottom:36px}.section-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px}.card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border:1px solid var(--border);transition:background .4s,border .4s,box-shadow .4s}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px}.swatch{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;position:relative}.swatch-color{width:100%;aspect-ratio:1.3;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.06);transition:transform .2s,box-shadow .2s}.swatch:hover .swatch-color{transform:scale(1.06);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.06),0 4px 20px rgba(0,0,0,0.15)}.swatch-hex{font-size:11px;font-family:"SF Mono",Consolas,monospace;color:var(--text2)}.swatch-name{font-size:11px;color:var(--text3)}.swatch .copied{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;pointer-events:none;opacity:0;transition:opacity .3s}.swatch .copied.show{opacity:1}
+.semantic-row{display:flex;gap:20px;flex-wrap:wrap}.semantic-chip{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--bg);border-radius:10px;font-size:13px;color:var(--text2)}.semantic-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.gradient-label{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:6px}.gradient-bar{display:flex;height:44px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.04)}.gradient-bar span{flex:1}.gradient-ticks{display:flex;justify-content:space-between;margin-top:4px;margin-bottom:18px}.gradient-ticks span{font-size:9px;font-family:"SF Mono",Consolas,monospace;color:var(--text3)}
+.chart-tabs{display:flex;gap:6px;margin-bottom:16px}.chart-tab{padding:6px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:var(--bg);color:var(--text2);transition:all .25s}.chart-tab.active{background:var(--text);color:var(--card)}.chart-area{width:100%;height:420px;border-radius:12px;overflow:hidden}
+.contrast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.contrast-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--bg)}.contrast-swatch{width:32px;height:32px;border-radius:8px;flex-shrink:0}.contrast-info{font-size:12px;line-height:1.6}.contrast-info .ratio{font-weight:600}.contrast-info .pass{color:#30BF78}.contrast-info .fail{color:#F4664A}
+.footer{text-align:center;font-size:12px;color:var(--text3);margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}@media(max-width:640px){.page{padding:24px 16px 40px}.header{flex-direction:column;align-items:flex-start;gap:16px}.header h1{font-size:22px}.swatches{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}.chart-area{height:300px}.contrast-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div><h1>配色方案预览</h1><p id="scheme-desc"></p></div>
+    <div class="toggle-group"><button class="toggle-btn active" onclick="setTheme('light')">浅色</button><button class="toggle-btn" onclick="setTheme('dark')">暗色</button></div>
+  </div>
+  <div class="section"><div class="section-label">推荐配色</div><div class="card"><div class="swatches" id="swatches"></div></div></div>
+  <div class="section"><div class="section-label">语义色</div><div class="card"><div class="semantic-row" id="semantic"></div></div></div>
+  <div class="section" id="gradient-section"><div class="section-label">色阶渐变</div><div class="card"><div id="gradients"></div></div></div>
+  <div class="section"><div class="section-label">图表预览</div><div class="card"><div class="chart-tabs" id="chart-tabs"></div><div class="chart-area" id="chart"></div></div></div>
+  <div class="section"><div class="section-label">WCAG 对比度检查</div><div class="card"><div class="contrast-grid" id="contrast"></div></div></div>
+  <div class="footer">dataviz-color Skill · 配色方案预览</div>
+</div>
+<script>
+// ═══════════════════════════════════════════════════
+// ▼ DATA — AI 只需修改此对象，其余代码不动 ▼
+// ═══════════════════════════════════════════════════
+const DATA = {
+  description: '/* {{在此填写方案描述，如：AntV 分类色板 · ECharts 柱状图 · 6 个产品类别}} */',
+  colors: [
+    /* {{替换为实际推荐色，格式：{ hex: '#1783FF', name: '蓝' },}} */
+  ],
+  semantic: [
+    { hex: '#30BF78', label: '成功' },
+    { hex: '#F4664A', label: '错误' },
+    { hex: '#FAAD14', label: '警告' },
+    { hex: '#1783FF', label: '信息' },
+  ],
+  sequential: [
+    /* {{如有顺序色板：{ label: '蓝色系 9 阶', colors: ['#8accff',...,'#001d7e'] },}} */
+  ],
+  diverging: [
+    /* {{如有发散色板：{ label: '蓝↔橙 9 阶', colors: ['#1783ff',...,'#d26e35'] },}} */
+  ],
+  charts: [
+    /* {{至少一个图表配置，格式：
+    {
+      tab: '柱状图',
+      option: { // 完整 ECharts option，必须包含示例数据
+        color: [...],
+        backgroundColor: '#ffffff',
+        title: { text: '...', textStyle: { color: '#333', fontSize: 18, fontWeight: 600 }, left: 16, top: 12 },
+        tooltip: { trigger: 'axis', backgroundColor: 'rgba(255,255,255,0.96)', borderColor: '#e5e5e5', borderWidth: 1, textStyle: { color: '#595959' }, extraCssText: 'box-shadow:0 4px 20px rgba(0,0,0,0.1);border-radius:8px;' },
+        legend: { top: 16, right: 16, textStyle: { color: '#595959', fontSize: 12 } },
+        grid: { left: 60, right: 24, top: 72, bottom: 40 },
+        xAxis: { type: 'category', data: [...], axisLine: { lineStyle: { color: '#BFBFBF' } }, axisTick: { show: false }, axisLabel: { color: '#8C8C8C' } },
+        yAxis: { type: 'value', splitLine: { lineStyle: { color: '#F0F0F0', type: 'dashed' } }, axisLabel: { color: '#8C8C8C' } },
+        series: [...],
+        animationDuration: 800,
+        animationEasing: 'cubicOut',
+      }
+    },
+    }} */
+  ],
+};
+
+// ═══════════════════════════════════════════════════
+// ▼ 渲染引擎（不要修改）▼
+// ═══════════════════════════════════════════════════
+function hexToRgb(h){const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255;return[r,g,b]}
+function luminance([r,g,b]){const f=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+function contrastRatio(hex,bg='#FFFFFF'){const l1=luminance(hexToRgb(bg)),l2=luminance(hexToRgb(hex));return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)}
+function copyHex(hex,el){navigator.clipboard.writeText(hex).catch(()=>{});const t=el.querySelector('.copied');if(t){t.classList.add('show');setTimeout(()=>t.classList.remove('show'),800)}}
+document.getElementById('scheme-desc').textContent=DATA.description;
+const swEl=document.getElementById('swatches');DATA.colors.forEach(c=>{const d=document.createElement('div');d.className='swatch';d.onclick=()=>copyHex(c.hex,d);d.innerHTML=`<div class="swatch-color" style="background:${c.hex}"></div><div class="swatch-hex">${c.hex}</div><div class="swatch-name">${c.name}</div><div class="copied">已复制</div>`;swEl.appendChild(d)});
+const smEl=document.getElementById('semantic');DATA.semantic.forEach(s=>{smEl.innerHTML+=`<div class="semantic-chip"><div class="semantic-dot" style="background:${s.hex}"></div>${s.label} ${s.hex}</div>`});
+const grEl=document.getElementById('gradients');const allG=[...DATA.sequential.map(g=>({...g,t:'顺序'})),...DATA.diverging.map(g=>({...g,t:'发散'}))];
+if(!allG.length)document.getElementById('gradient-section').style.display='none';
+else allG.forEach(g=>{const w=document.createElement('div');w.innerHTML=`<div class="gradient-label">${g.t} · ${g.label}</div><div class="gradient-bar">${g.colors.map(c=>`<span style="background:${c}" title="${c}"></span>`).join('')}</div><div class="gradient-ticks">${g.colors.map(c=>`<span>${c}</span>`).join('')}</div>`;grEl.appendChild(w)});
+let ci=null,ct='light';const chEl=document.getElementById('chart'),tbEl=document.getElementById('chart-tabs');
+const LO={backgroundColor:'#ffffff',textStyle:{color:'#595959'},title:{textStyle:{color:'#333'},subtextStyle:{color:'#8C8C8C'}},legend:{textStyle:{color:'#595959'}},xAxis:{axisLine:{lineStyle:{color:'#BFBFBF'}},axisLabel:{color:'#8C8C8C'},splitLine:{lineStyle:{color:'#F0F0F0'}}},yAxis:{axisLine:{lineStyle:{color:'#BFBFBF'}},axisLabel:{color:'#8C8C8C'},splitLine:{lineStyle:{color:'#F0F0F0'}}},tooltip:{backgroundColor:'rgba(255,255,255,0.96)',borderColor:'#e5e5e5',textStyle:{color:'#595959'}}};
+const DO={backgroundColor:'#1c1c1e',textStyle:{color:'#a1a1a6'},title:{textStyle:{color:'#f5f5f7'},subtextStyle:{color:'#636366'}},legend:{textStyle:{color:'#a1a1a6'}},xAxis:{axisLine:{lineStyle:{color:'#3a3a3c'}},axisLabel:{color:'#636366'},splitLine:{lineStyle:{color:'#2c2c2e'}}},yAxis:{axisLine:{lineStyle:{color:'#3a3a3c'}},axisLabel:{color:'#636366'},splitLine:{lineStyle:{color:'#2c2c2e'}}},tooltip:{backgroundColor:'rgba(28,28,30,0.96)',borderColor:'#3a3a3c',textStyle:{color:'#a1a1a6'}}};
+function rc(i){if(ci)ci.dispose();ci=echarts.init(chEl);const b=JSON.parse(JSON.stringify(DATA.charts[i].option));ci.setOption(Object.assign(b,ct==='dark'?DO:LO));tbEl.querySelectorAll('.chart-tab').forEach((t,j)=>t.classList.toggle('active',j===i))}
+DATA.charts.forEach((c,i)=>{const b=document.createElement('button');b.className='chart-tab'+(i===0?' active':'');b.textContent=c.tab;b.onclick=()=>rc(i);tbEl.appendChild(b)});
+if(DATA.charts.length)rc(0);window.addEventListener('resize',()=>ci&&ci.resize());
+function updateContrast(){const el=document.getElementById('contrast');el.innerHTML='';const bg=ct==='dark'?'#1C1C1E':'#FFFFFF';DATA.colors.forEach(c=>{const r=contrastRatio(c.hex,bg),p3=r>=3,p45=r>=4.5;el.innerHTML+=`<div class="contrast-item"><div class="contrast-swatch" style="background:${c.hex}"></div><div class="contrast-info"><div>${c.name} <span class="ratio">${r.toFixed(1)}:1</span></div><div>图形 <span class="${p3?'pass':'fail'}">${p3?'✓':'✗'} (≥3:1)</span></div><div>文字 <span class="${p45?'pass':'fail'}">${p45?'✓':'✗'} (≥4.5:1)</span></div></div></div>`})}
+updateContrast();
+function setTheme(t){ct=t;document.body.classList.toggle('dark',t==='dark');document.querySelectorAll('.toggle-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&t==='light')||(i===1&&t==='dark')));updateContrast();const ai=[...tbEl.querySelectorAll('.chart-tab')].findIndex(t=>t.classList.contains('active'));if(DATA.charts.length)rc(ai>=0?ai:0)}
+</script>
+</body>
+</html>
+```
+
+**AI 填充 DATA 对象的规则**：
+
+1. **`description`**：填入方案描述，如 `'AntV 分类色板 · ECharts 柱状图 · 6 个产品类别'`
+
+2. **`colors`**：填入本次推荐的所有分类色，格式 `{ hex: '#1783FF', name: '蓝' }`
+
+3. **`sequential` / `diverging`**：如果场景涉及顺序或发散色板，填入完整 9 阶色值；不涉及则留空数组 `[]`
+
+4. **`charts`**：必须至少包含 1 个图表配置（推荐 2~3 个用 Tab 切换），**每个 option 必须包含示例数据**使图表可渲染。各图表类型的示例数据规则：
+   - **柱状图**：用 `Q1/Q2/Q3/Q4` 或月份作为 x 轴，每个系列 4~12 个数值，`barWidth: 14`，`itemStyle: { borderRadius: [4,4,0,0] }`
+   - **饼图**：`radius: ['42%','70%']`（环形），`itemStyle: { borderColor: '#fff', borderWidth: 3, borderRadius: 6 }`，5~7 个数据项
+   - **折线图**：`smooth: true`，`symbolSize: 6`，`lineStyle: { width: 2.5 }`，`areaStyle: { opacity: 0.06 }`，12 个月数据
+   - **热力图**：使用 `visualMap` 配合顺序/发散色板，5×5 或 6×6 矩阵数据
+   - **散点图**：`symbolSize: 8`，每组 15~30 个随机点
+
+5. **所有图表的通用样式**（确保视觉一致）：
+   ```javascript
+   title: { textStyle: { color: '#333', fontSize: 18, fontWeight: 600 }, left: 16, top: 12 },
+   tooltip: { trigger: '...', backgroundColor: 'rgba(255,255,255,0.96)', borderColor: '#e5e5e5', borderWidth: 1, textStyle: { color: '#595959' }, extraCssText: 'box-shadow:0 4px 20px rgba(0,0,0,0.1);border-radius:8px;' },
+   grid: { left: 60, right: 24, top: 72, bottom: 40 },
+   animationDuration: 800, animationEasing: 'cubicOut',
+   ```
+
+6. 保存为 `dataviz-preview.html`（必须是完全自包含的单文件，ECharts 已内联，双击即可在浏览器中预览，无需网络连接），输出中告知用户：`📊 已生成预览文件 dataviz-preview.html，双击即可在浏览器中查看配色效果（完全离线可用，支持浅色/暗色切换、点击色卡复制 HEX 值）。`
+```
+
+---
+
+## 第四部分：框架主题模板
+
+### 4.1 ECharts（浅色 / 暗色）
+
+```javascript
+// === 浅色主题 ===
+const echartsLight = {
+  color: ['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D','#BD8F24','#FF80CA','#2491B3','#17C76F'],
+  backgroundColor: '#ffffff',
+  textStyle: { color: '#595959', fontFamily: '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', fontSize: 12 },
+  title: { textStyle: { color: '#333333', fontSize: 18 }, subtextStyle: { color: '#8C8C8C', fontSize: 12 } },
+  line: { itemStyle: { borderWidth: 2 }, lineStyle: { width: 2 }, symbolSize: 4, symbol: 'circle', smooth: false },
+  bar: { itemStyle: { barBorderWidth: 0, barBorderColor: '#ccc' } },
+  pie: { itemStyle: { borderWidth: 2, borderColor: '#fff' } },
+  categoryAxis: { axisLine: { show: true, lineStyle: { color: '#BFBFBF' } }, axisTick: { lineStyle: { color: '#BFBFBF' } }, axisLabel: { color: '#8C8C8C' }, splitLine: { show: false } },
+  valueAxis: { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#8C8C8C' }, splitLine: { show: true, lineStyle: { color: ['#D9D9D9'] } } },
+  legend: { textStyle: { color: '#595959' } },
+  tooltip: { backgroundColor: 'rgba(255,255,255,0.95)', borderColor: '#ccc', borderWidth: 1, textStyle: { color: '#595959' }, extraCssText: 'box-shadow:0 0 10px #aeaeae;border-radius:3px;' },
+  visualMap: { color: ['#001d7e','#1783ff','#8accff'] },
+};
+echarts.registerTheme('dataviz-light', echartsLight);
+
+// === 暗色主题 ===
+const echartsDark = {
+  color: ['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D','#BD8F24','#FF80CA','#2491B3','#17C76F'],
+  backgroundColor: '#141414',
+  textStyle: { color: '#A6A6A6', fontFamily: '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', fontSize: 12 },
+  title: { textStyle: { color: '#E0E0E0', fontSize: 18 }, subtextStyle: { color: '#737373', fontSize: 12 } },
+  line: { itemStyle: { borderWidth: 2 }, lineStyle: { width: 2 }, symbolSize: 4, symbol: 'circle', smooth: false },
+  bar: { itemStyle: { barBorderWidth: 0, barBorderColor: '#333' } },
+  pie: { itemStyle: { borderWidth: 2, borderColor: '#141414' } },
+  categoryAxis: { axisLine: { show: true, lineStyle: { color: '#404040' } }, axisTick: { lineStyle: { color: '#404040' } }, axisLabel: { color: '#737373' }, splitLine: { show: false } },
+  valueAxis: { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#737373' }, splitLine: { show: true, lineStyle: { color: ['#303030'] } } },
+  legend: { textStyle: { color: '#A6A6A6' } },
+  tooltip: { backgroundColor: 'rgba(30,30,30,0.95)', borderColor: '#404040', borderWidth: 1, textStyle: { color: '#A6A6A6' }, extraCssText: 'box-shadow:0 0 10px rgba(0,0,0,0.5);border-radius:3px;' },
+  visualMap: { color: ['#001d7e','#1783ff','#8accff'] },
+};
+echarts.registerTheme('dataviz-dark', echartsDark);
+```
+
+### 4.2 AntV G2
+
+```typescript
+// 浅色
+const g2Light = {
+  defaultColor: '#1783FF',
+  padding: 'auto',
+  fontFamily: '"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif',
+  color10: ['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D','#BD8F24','#FF80CA','#2491B3','#17C76F'],
+  color20: ['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D','#BD8F24','#FF80CA','#2491B3','#17C76F','#AABA01','#BC7CFC','#237CBC','#2DE379','#CE8032','#FF7AF4','#545FD3','#AFE410','#D8C608','#FFA1E0'],
+  sequenceColors: ['#8accff','#6bb3ff','#499bff','#1783ff','#006ce4','#0056ca','#0042b0','#002e97','#001d7e'],
+  components: {
+    axis: { common: { label: { style: { fill: '#8C8C8C', fontSize: 12 } }, title: { style: { fill: '#595959', fontSize: 12 } }, line: { style: { stroke: '#BFBFBF', lineWidth: 1 } }, grid: { line: { style: { stroke: '#D9D9D9', lineWidth: 1 } } }, tickLine: { style: { stroke: '#BFBFBF', lineWidth: 1 }, length: 4 } } },
+    legend: { marker: { symbol: 'circle', style: { r: 4 } }, itemName: { style: { fill: '#595959', fontSize: 12 } } },
+    tooltip: { domStyles: { 'g2-tooltip': { backgroundColor: 'rgb(255,255,255)', opacity: 0.95, boxShadow: '0 0 10px #aeaeae', borderRadius: '3px', color: '#595959', fontSize: '12px' } } },
+  },
+};
+// 暗色：替换 fill/stroke 值 → 参照 2.1 节暗色列
+```
+
+### 4.3 D3.js
+
+```javascript
+const categoricalScale = d3.scaleOrdinal().range(['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D','#BD8F24','#FF80CA','#2491B3','#17C76F']);
+const sequentialScale = d3.scaleLinear().domain([0,0.5,1]).range(['#8accff','#1783ff','#001d7e']);
+const divergingScale = d3.scaleDiverging().domain([-1,0,1]).interpolator(t => {
+  const c = ['#1783ff','#499bff','#6bb3ff','#8accff','#e5e5e5','#ffbe7f','#ffa366','#f0884d','#d26e35'];
+  const i = t * (c.length - 1), lo = Math.floor(i), hi = Math.ceil(i);
+  return d3.interpolateRgb(c[lo], c[hi])(i - lo);
+});
+const THEME = { font: '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', fontSize: 12, colors: { text: '#595959', textSecondary: '#8C8C8C', axis: '#BFBFBF', grid: '#D9D9D9', bg: '#ffffff', green: '#30BF78', red: '#F4664A' } };
+```
+
+### 4.4 Chart.js
+
+```javascript
+Chart.defaults.font.family = '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#595959';
+const COLORS = ['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D','#BD8F24','#FF80CA','#2491B3','#17C76F'];
+const COLORS_ALPHA = COLORS.map(c => c + '33');
+function getDatasetColors(i) { return { backgroundColor: COLORS_ALPHA[i%10], borderColor: COLORS[i%10], borderWidth: 2, pointBackgroundColor: COLORS[i%10], pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4 }; }
+```
+
+### 4.5 Plotly (Python)
+
+```python
+import plotly.graph_objects as go, plotly.io as pio
+pio.templates['dataviz'] = go.layout.Template(layout=go.Layout(
+    font=dict(family='"Segoe UI",Roboto,Arial,sans-serif', size=12, color='#595959'),
+    paper_bgcolor='#fff', plot_bgcolor='#fff',
+    colorway=['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D','#BD8F24','#FF80CA','#2491B3','#17C76F'],
+    xaxis=dict(gridcolor='#D9D9D9',linecolor='#BFBFBF',tickfont=dict(color='#8C8C8C')),
+    yaxis=dict(gridcolor='#D9D9D9',linecolor='#BFBFBF',tickfont=dict(color='#8C8C8C')),
+    colorscale=dict(sequential=[[0,'#8accff'],[0.5,'#1783ff'],[1,'#001d7e']], diverging=[[0,'#1783ff'],[0.5,'#e5e5e5'],[1,'#d26e35']]),
+))
+pio.templates.default = 'dataviz'
+```
+
+### 4.6 Highcharts
+
+```javascript
+Highcharts.theme = {
+  colors: ['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D','#BD8F24','#FF80CA','#2491B3','#17C76F'],
+  chart: { backgroundColor: '#ffffff', style: { fontFamily: '"Segoe UI",Roboto,Arial,sans-serif' } },
+  title: { style: { color: '#333333', fontSize: '18px' } },
+  subtitle: { style: { color: '#8C8C8C', fontSize: '12px' } },
+  xAxis: { gridLineColor: '#D9D9D9', lineColor: '#BFBFBF', tickColor: '#BFBFBF', labels: { style: { color: '#8C8C8C', fontSize: '12px' } } },
+  yAxis: { gridLineColor: '#D9D9D9', lineColor: 'transparent', labels: { style: { color: '#8C8C8C', fontSize: '12px' } } },
+  legend: { itemStyle: { color: '#595959', fontSize: '12px' } },
+  tooltip: { backgroundColor: 'rgba(255,255,255,0.95)', borderColor: '#ccc', style: { color: '#595959', fontSize: '12px' } },
+};
+Highcharts.setOptions(Highcharts.theme);
+```
+
+### 4.7 CSS Design Token / Tailwind
+
+```css
+:root {
+  --chart-c1:#1783FF; --chart-c2:#00C9C9; --chart-c3:#F0884D; --chart-c4:#D580FF; --chart-c5:#7863FF;
+  --chart-c6:#60C42D; --chart-c7:#BD8F24; --chart-c8:#FF80CA; --chart-c9:#2491B3; --chart-c10:#17C76F;
+  --chart-success:#30BF78; --chart-danger:#F4664A; --chart-warning:#FAAD14; --chart-info:#1783FF;
+  --chart-bg:#ffffff; --chart-text:#595959; --chart-text-2:#8C8C8C; --chart-axis:#BFBFBF; --chart-grid:#D9D9D9;
+  --chart-font:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  /* 顺序色板（蓝色系 9 阶） */
+  --seq-1:#8accff; --seq-2:#6bb3ff; --seq-3:#499bff; --seq-4:#1783ff; --seq-5:#006ce4;
+  --seq-6:#0056ca; --seq-7:#0042b0; --seq-8:#002e97; --seq-9:#001d7e;
+}
+@media (prefers-color-scheme:dark) { :root {
+  --chart-bg:#141414; --chart-text:#A6A6A6; --chart-text-2:#737373; --chart-axis:#404040; --chart-grid:#303030;
+}}
+```
+
+```javascript
+// tailwind.config.js
+module.exports = { theme: { extend: { colors: { chart: {
+  1:'#1783FF',2:'#00C9C9',3:'#F0884D',4:'#D580FF',5:'#7863FF',
+  6:'#60C42D',7:'#BD8F24',8:'#FF80CA',9:'#2491B3',10:'#17C76F',
+  success:'#30BF78',danger:'#F4664A',warning:'#FAAD14',
+  text:'#595959','text-2':'#8C8C8C',axis:'#BFBFBF',grid:'#D9D9D9',
+}}}}};
+```
+
+---
+
+## 第五部分：高级场景
+
+### 5.0 常见配色陷阱与自动防护
+
+**Skill 在输出时必须自动规避以下陷阱，无需用户意识到：**
+
+```
+陷阱                        防护规则
+───────────────────────────────────────────────────────────────
+1. 颜色过多像彩虹            分类色板推荐 ≤ 7 色，超过提醒合并为 Top5+灰色兜底
+2. 相邻色太接近分不清        跳着取色（索引间隔≥2），≤5类时取1,3,5,7,9
+3. 全部高饱和度太刺眼        永不输出纯 RGB 色（#FF0000 #00FF00 #0000FF）
+4. 暗色背景+暗色数据色       暗色模式只变组件色，数据色保持原色
+5. 饼图色块粘连              饼图/环形图强制白色描边 2px
+6. 红绿色盲不友好            默认用 #30BF78/#F4664A；涨跌场景追加提示蓝色替代
+7. 花哨背景干扰数据          背景永远纯色（浅#ffffff/暗#141414）
+8. 面积图遮挡下层            面积图填充透明度强制 0.15~0.3
+```
+
+### 5.01 配色急救（用户说"图表不好看/配色很丑"时）
+
+**按优先级修复**：① 替换为 AntV 色板（解决60%问题）→ ② 控制在5~6色 → ③ 跳着取色 → ④ 应用 2.1 节组件样式 → ⑤ 增加留白 → ⑥ 去除3D/渐变/阴影等装饰
+
+**ECharts 一键美化模板**（直接覆盖在现有 option 上）：
+```javascript
+Object.assign(option, {
+  color: ['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D'],
+  backgroundColor: '#ffffff',
+  textStyle: { color: '#595959', fontFamily: '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', fontSize: 12 },
+  legend: { textStyle: { color: '#595959', fontSize: 12 } },
+  tooltip: { backgroundColor: 'rgba(255,255,255,0.95)', borderColor: '#ccc', textStyle: { color: '#595959' } },
+});
+if (option.xAxis) Object.assign(option.xAxis, { axisLine: { lineStyle: { color: '#BFBFBF' } }, axisLabel: { color: '#8C8C8C' } });
+if (option.yAxis) Object.assign(option.yAxis, { splitLine: { lineStyle: { color: '#D9D9D9' } }, axisLabel: { color: '#8C8C8C' } });
+```
+
+### 5.1 仪表盘多图一致性
+
+当用户需要仪表盘级配色时，遵循以下规则：
+
+1. **统一色板**：所有图表共用同一套分类色板，不混用不同体系
+2. **维度锁色**：同一数据维度在所有图表中颜色一致，输出一张映射表：
+   ```
+   维度A → #1783FF (蓝)   在所有柱图/线图/饼图中保持
+   维度B → #00C9C9 (青)   ...
+   ```
+3. **主次分明**：KPI 卡片用语义色（成功绿/错误红），明细图表用分类色板
+4. **热力图/地图**：使用与主色同色系的顺序色板（蓝色系）
+5. **间距一致**：所有图表共享同一套组件样式（轴线、网格、字体）
+
+### 5.1.1 仪表盘预览模板（当参数 G 含"仪表盘"时使用）
+
+**使用本模板替代 Step 5 的单图预览模板**，生成 `dataviz-preview.html`。包含：色板条、4个KPI卡片（带sparkline）、堆叠柱图、环形饼图、折线图、数据表格，支持浅色/暗色切换。**ECharts 内联规则同 Step 5（必须内联，禁止外链）。**
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>仪表盘配色预览 · dataviz-color</title>
+<script>/* {{ECHARTS_INLINE — 必须替换为 echarts.min.js 完整内容，禁止外链}} */</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#f2f3f5;--card:#ffffff;--text:#1d1d1f;--text2:#6e6e73;--text3:#aeaeb2;--border:rgba(0,0,0,0.05);--shadow:0 1px 8px rgba(0,0,0,0.06);--radius:14px;--font:-apple-system,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--kpi-bg:#f7f8fa}.dark{--bg:#0e0e10;--card:#1c1c1e;--text:#f5f5f7;--text2:#a1a1a6;--text3:#636366;--border:rgba(255,255,255,0.05);--shadow:0 1px 8px rgba(0,0,0,0.3);--kpi-bg:#2c2c2e}body{font-family:var(--font);background:var(--bg);color:var(--text);transition:background .4s,color .4s;-webkit-font-smoothing:antialiased}
+.dash{max-width:1280px;margin:0 auto;padding:28px 24px 48px}.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.dash-header h1{font-size:24px;font-weight:700;letter-spacing:-.3px}.dash-header .sub{font-size:13px;color:var(--text2);margin-top:2px}
+.toggle-group{display:flex;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}.toggle-btn{padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:all .25s}.toggle-btn.active{background:var(--text);color:var(--card)}
+.palette-strip{display:flex;gap:8px;margin-bottom:24px;overflow-x:auto;padding-bottom:4px}.ps-item{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;cursor:pointer;position:relative}.ps-box{width:56px;height:36px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.06);transition:transform .2s}.ps-item:hover .ps-box{transform:scale(1.08)}.ps-hex{font-size:9px;font-family:"SF Mono",Consolas,monospace;color:var(--text3)}.ps-name{font-size:9px;color:var(--text3)}.ps-item .tip{position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:2px 8px;border-radius:4px;font-size:10px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.ps-item .tip.show{opacity:1}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}.kpi{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border);transition:background .4s}.kpi-label{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:6px}.kpi-value{font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.2}.kpi-change{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;margin-top:8px;padding:2px 8px;border-radius:6px}.kpi-change.up{color:#30BF78;background:rgba(48,191,120,0.1)}.kpi-change.down{color:#F4664A;background:rgba(244,102,74,0.1)}.kpi-change.neutral{color:#FAAD14;background:rgba(250,173,20,0.1)}.kpi-spark{height:32px;margin-top:10px}
+.chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px}.chart-card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border);transition:background .4s}.chart-title{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}.chart-title .badge{font-size:10px;padding:2px 8px;border-radius:5px;background:var(--kpi-bg);color:var(--text2);font-weight:500}.chart-box{width:100%;height:280px}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}.data-table th{text-align:left;font-weight:600;color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.8px;padding:10px 12px;border-bottom:2px solid var(--border)}.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text)}.data-table tr:last-child td{border-bottom:none}.data-table .num{font-family:"SF Mono",Consolas,monospace;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.grad-section{margin-bottom:20px}.grad-label{font-size:11px;color:var(--text2);font-weight:500;margin-bottom:6px}.grad-bar{display:flex;height:28px;border-radius:8px;overflow:hidden}.grad-bar span{flex:1}
+.footer{text-align:center;font-size:11px;color:var(--text3);margin-top:36px;padding-top:18px;border-top:1px solid var(--border)}@media(max-width:768px){.kpi-row{grid-template-columns:repeat(2,1fr)}.chart-grid{grid-template-columns:1fr}.dash{padding:16px 12px 32px}}
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="dash-header"><div><h1 id="dash-title"></h1><div class="sub" id="dash-sub"></div></div><div class="toggle-group"><button class="toggle-btn active" onclick="setTheme('light')">浅色</button><button class="toggle-btn" onclick="setTheme('dark')">暗色</button></div></div>
+  <div class="palette-strip" id="palette"></div>
+  <div class="grad-section" id="grad-section"></div>
+  <div class="kpi-row" id="kpi-row"></div>
+  <div class="chart-grid"><div class="chart-card"><div class="chart-title">月度趋势 <span class="badge">柱状图</span></div><div class="chart-box" id="chart-bar"></div></div><div class="chart-card"><div class="chart-title">占比分析 <span class="badge">饼图</span></div><div class="chart-box" id="chart-pie"></div></div></div>
+  <div class="chart-grid"><div class="chart-card"><div class="chart-title">增长趋势 <span class="badge">折线图</span></div><div class="chart-box" id="chart-line"></div></div><div class="chart-card"><div class="chart-title">数据明细 <span class="badge">表格</span></div><div style="overflow-x:auto"><table class="data-table" id="data-table"></table></div></div></div>
+  <div class="footer">dataviz-color Skill · 仪表盘配色预览</div>
+</div>
+<script>
+// ═══════════════════════════════════════════════════
+// ▼ DASH DATA — AI 只需修改此对象 ▼
+// ═══════════════════════════════════════════════════
+const DASH = {
+  title: '/* {{看板标题}} */',
+  subtitle: '/* {{副标题}} */',
+  // 维度-颜色映射（核心！全局统一）
+  dimensions: [
+    /* {{ { name: '维度名', hex: '#HEX', alias: '色名' }, ... }} */
+  ],
+  semantic: { up: '#30BF78', down: '#F4664A', warn: '#FAAD14', info: '#1783FF' },
+  sequential: [/* {{顺序色阶 9 值，无则留空}} */],
+  kpis: [
+    /* {{ { label: 'KPI名', value: '显示值', change: '+12%', dir: 'up|down|neutral', spark: [12个趋势数值] }, ... }} */
+  ],
+  months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+  barData: { /* {{ '维度名': [12个月数值], ... }} */ },
+  pieData: [ /* {{ { name: '维度名', value: 数值 }, ... }} */ ],
+  lineData: { /* {{ '维度名': [12个月增长率], ... }} */ },
+  tableData: [ /* {{ { name: '维度名', revenue: '值', orders: '值', avg: '值', growth: '+X%', dir: 'up|down' }, ... }} */ ],
+};
+
+// ═══════════════════════════════════════════════════
+// ▼ 渲染引擎（不要修改）▼
+// ═══════════════════════════════════════════════════
+let currentTheme='light';const charts=[];const colorMap={};DASH.dimensions.forEach(d=>{colorMap[d.name]=d.hex});const allHex=DASH.dimensions.map(d=>d.hex);
+function tv(){return currentTheme==='dark'?{bg:'#1c1c1e',text:'#a1a1a6',text2:'#636366',axis:'#3a3a3c',grid:'#2c2c2e',tooltipBg:'rgba(28,28,30,0.96)',tooltipBorder:'#3a3a3c',title:'#f5f5f7',pieBorder:'#1c1c1e'}:{bg:'#ffffff',text:'#595959',text2:'#8C8C8C',axis:'#BFBFBF',grid:'#F0F0F0',tooltipBg:'rgba(255,255,255,0.96)',tooltipBorder:'#e5e5e5',title:'#333333',pieBorder:'#ffffff'}}
+function ts(v){return{backgroundColor:v.tooltipBg,borderColor:v.tooltipBorder,borderWidth:1,textStyle:{color:v.text,fontSize:13},extraCssText:'box-shadow:0 4px 20px rgba(0,0,0,0.1);border-radius:8px;'}}
+function copyHex(h,el){navigator.clipboard.writeText(h).catch(()=>{});const t=el.querySelector('.tip');if(t){t.textContent='已复制';t.classList.add('show');setTimeout(()=>{t.classList.remove('show');t.textContent=h},800)}}
+document.getElementById('dash-title').textContent=DASH.title;document.getElementById('dash-sub').textContent=DASH.subtitle;
+const palEl=document.getElementById('palette');DASH.dimensions.forEach(d=>{const div=document.createElement('div');div.className='ps-item';div.onclick=()=>copyHex(d.hex,div);div.innerHTML=`<div class="ps-box" style="background:${d.hex}"></div><div class="ps-hex">${d.hex}</div><div class="ps-name">${d.alias}</div><div class="tip">${d.hex}</div>`;palEl.appendChild(div)});
+[{hex:DASH.semantic.up,alias:'成功'},{hex:DASH.semantic.down,alias:'错误'},{hex:DASH.semantic.warn,alias:'警告'}].forEach(s=>{const div=document.createElement('div');div.className='ps-item';div.onclick=()=>copyHex(s.hex,div);div.innerHTML=`<div class="ps-box" style="background:${s.hex}"></div><div class="ps-hex">${s.hex}</div><div class="ps-name">${s.alias}</div><div class="tip">${s.hex}</div>`;palEl.appendChild(div)});
+const gradSec=document.getElementById('grad-section');if(DASH.sequential.length){gradSec.innerHTML=`<div class="grad-label">顺序色阶</div><div class="grad-bar">${DASH.sequential.map(c=>`<span style="background:${c}"></span>`).join('')}</div>`}else{gradSec.style.display='none'}
+const kpiRow=document.getElementById('kpi-row');DASH.kpis.forEach((k,i)=>{const card=document.createElement('div');card.className='kpi';card.innerHTML=`<div class="kpi-label">${k.label}</div><div class="kpi-value">${k.value}</div><span class="kpi-change ${k.dir}">${k.dir==='up'?'↑':k.dir==='down'?'↓':'→'} ${k.change}</span><div class="kpi-spark" id="spark-${i}"></div>`;kpiRow.appendChild(card)});
+DASH.kpis.forEach((k,i)=>{const ch=echarts.init(document.getElementById(`spark-${i}`));ch.setOption({grid:{left:0,right:0,top:0,bottom:0},xAxis:{show:false,type:'category',data:k.spark.map((_,j)=>j)},yAxis:{show:false,type:'value',min:'dataMin',max:'dataMax'},series:[{type:'line',data:k.spark,smooth:true,symbol:'none',lineStyle:{width:1.5,color:k.dir==='up'?DASH.semantic.up:k.dir==='down'?DASH.semantic.down:DASH.semantic.warn},areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:(k.dir==='up'?DASH.semantic.up:k.dir==='down'?DASH.semantic.down:DASH.semantic.warn)+'20'},{offset:1,color:'transparent'}]}}}],animation:false});charts.push({instance:ch,id:`spark-${i}`})});
+function renderBar(){const v=tv();const el=document.getElementById('chart-bar');let ch=charts.find(c=>c.id==='chart-bar');if(!ch){const inst=echarts.init(el);ch={instance:inst,id:'chart-bar'};charts.push(ch)}ch.instance.setOption({color:allHex,backgroundColor:'transparent',tooltip:Object.assign({trigger:'axis'},ts(v)),legend:{top:0,right:0,textStyle:{color:v.text,fontSize:11}},grid:{left:48,right:8,top:36,bottom:28},xAxis:{type:'category',data:DASH.months,axisLine:{lineStyle:{color:v.axis}},axisTick:{show:false},axisLabel:{color:v.text2,fontSize:11}},yAxis:{type:'value',axisLine:{show:false},axisTick:{show:false},axisLabel:{color:v.text2,fontSize:11},splitLine:{lineStyle:{color:v.grid,type:'dashed'}}},series:DASH.dimensions.map((d,i)=>({name:d.name,type:'bar',stack:'total',barWidth:16,data:DASH.barData[d.name]||[],itemStyle:{borderRadius:i===DASH.dimensions.length-1?[3,3,0,0]:[0,0,0,0]}})),animationDuration:600,animationEasing:'cubicOut'},true)}
+function renderPie(){const v=tv();const el=document.getElementById('chart-pie');let ch=charts.find(c=>c.id==='chart-pie');if(!ch){const inst=echarts.init(el);ch={instance:inst,id:'chart-pie'};charts.push(ch)}ch.instance.setOption({color:allHex,backgroundColor:'transparent',tooltip:Object.assign({trigger:'item',formatter:'{b}: {c} ({d}%)'},ts(v)),series:[{type:'pie',radius:['44%','76%'],center:['50%','54%'],itemStyle:{borderColor:v.pieBorder,borderWidth:3,borderRadius:6},label:{show:true,color:v.text,fontSize:12,formatter:'{b}\n{d}%'},labelLine:{lineStyle:{color:v.axis}},emphasis:{scaleSize:6},data:DASH.pieData.map(d=>({...d,itemStyle:{color:colorMap[d.name]}}))}],animationDuration:600,animationEasing:'cubicOut'},true)}
+function renderLine(){const v=tv();const el=document.getElementById('chart-line');let ch=charts.find(c=>c.id==='chart-line');if(!ch){const inst=echarts.init(el);ch={instance:inst,id:'chart-line'};charts.push(ch)}const names=Object.keys(DASH.lineData);ch.instance.setOption({color:names.map(n=>colorMap[n]||allHex[0]),backgroundColor:'transparent',tooltip:Object.assign({trigger:'axis'},ts(v)),legend:{top:0,right:0,textStyle:{color:v.text,fontSize:11}},grid:{left:48,right:8,top:36,bottom:28},xAxis:{type:'category',data:DASH.months,boundaryGap:false,axisLine:{lineStyle:{color:v.axis}},axisTick:{show:false},axisLabel:{color:v.text2,fontSize:11}},yAxis:{type:'value',axisLine:{show:false},axisTick:{show:false},axisLabel:{color:v.text2,fontSize:11,formatter:'{value}%'},splitLine:{lineStyle:{color:v.grid,type:'dashed'}}},series:names.map(n=>({name:n,type:'line',smooth:true,symbolSize:5,lineStyle:{width:2.5},areaStyle:{opacity:0.05},data:DASH.lineData[n]})),animationDuration:800,animationEasing:'cubicOut'},true)}
+function renderTable(){const tbl=document.getElementById('data-table');tbl.innerHTML=`<thead><tr><th>维度</th><th>营收</th><th>订单</th><th>客单价</th><th>增长</th></tr></thead><tbody>${DASH.tableData.map(r=>`<tr><td><span class="dot" style="background:${colorMap[r.name]||'#999'}"></span>${r.name}</td><td class="num">${r.revenue}</td><td class="num">${r.orders}</td><td class="num">${r.avg}</td><td><span class="kpi-change ${r.dir}" style="font-size:11px">${r.dir==='up'?'↑':'↓'} ${r.growth}</span></td></tr>`).join('')}</tbody>`}
+renderBar();renderPie();renderLine();renderTable();
+window.addEventListener('resize',()=>charts.forEach(c=>c.instance.resize()));
+function setTheme(t){currentTheme=t;document.body.classList.toggle('dark',t==='dark');document.querySelectorAll('.toggle-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&t==='light')||(i===1&&t==='dark')));renderBar();renderPie();renderLine();renderTable();charts.forEach(c=>c.instance.resize())}
+</script>
+</body>
+</html>
+```
+
+**AI 填充 DASH 对象的规则**：
+
+1. **`dimensions`**：从 Step 2 选出的分类色板中，为每个数据维度分配颜色。格式：`{ name: '产品A', hex: '#1783FF', alias: '蓝' }`。**这是仪表盘的核心 — 所有图表共享此映射**。
+
+2. **`kpis`**：4 个核心指标卡片。每个包含 `label`（指标名）、`value`（展示值）、`change`（变化幅度）、`dir`（`'up'`/`'down'`/`'neutral'`）、`spark`（12 个趋势数值用于迷你折线图）。
+
+3. **`barData`**：每个维度 12 个月的数据，key 必须与 `dimensions[].name` 完全一致。柱图自动堆叠。
+
+4. **`pieData`**：每个维度的汇总值，`name` 必须与 `dimensions[].name` 完全一致。
+
+5. **`lineData`**：选择 2~3 个关键维度的增长率趋势，key 与 dimensions name 一致。
+
+6. **`tableData`**：明细表格行，`name` 与 dimensions name 一致，行首自动显示对应颜色圆点。
+
+7. **`sequential`**：如仪表盘包含热力图或地图，填入 9 阶顺序色值；否则留空数组。
+
+8. **示例数据要求**：数值要合理、有递增/递减趋势、各维度间有差异化，使图表看起来像真实业务数据。
+
+9. 保存为 `dataviz-preview.html`（完全自包含，ECharts 已内联，双击即可预览），输出中告知：`📊 已生成仪表盘预览文件 dataviz-preview.html，双击即可查看完整看板效果（完全离线可用，4 个 KPI + 柱图 + 饼图 + 折线图 + 数据表，支持浅色/暗色切换）。`
+
+### 5.2 色盲安全检查流程
+
+每次推荐后，如果用户场景可能涉及公众展示，按以下流程检查：
+
+1. **红绿检查**：输出中是否同时存在红色和绿色作为区分色？如果是，标记警告
+2. **替代方案**：建议使用蓝/橙或 1.6 节色盲安全色板
+3. **非颜色维度**：建议增加形状（circle/square/triangle）、标签、图案填充
+4. **对比度检验**：任意两个相邻色的亮度差 ≥ 30%（L* 差值 ≥ 30）
+5. **模拟工具建议**：推荐用户使用 Coblis 或 Chrome DevTools 的色觉模拟验证
+
+### 5.3 打印友好
+
+- 避免浅色（L > 75），优先用顺序色板索引 3~8
+- 建议增加图案填充 / 虚线样式辅助区分
+- CMYK 安全：避免纯 RGB 色（如 #FF0000），使用本 Skill 中的色板值均已考虑印刷安全
+
+### 5.4 渐变 / CSS 背景
+
+用顺序色板相邻色阶构建 CSS 渐变，不跨色组：
+```css
+.gradient-blue { background: linear-gradient(135deg, #8accff, #1783ff, #001d7e); }
+.gradient-warm { background: linear-gradient(135deg, #F0884D, #FF80CA); }
+.gradient-cool { background: linear-gradient(135deg, #00C9C9, #7863FF); }
+```
+
+---
+
+## 第六部分：保底配色速查
+
+**当不确定用什么颜色时，直接用以下预设组合，保证不会出错：**
+
+### 6.0 万能安全方案（按图表类型）
+
+```
+图表类型        推荐色值                                               备注
+────────────────────────────────────────────────────────────────────────────
+柱状图(≤5类)   #1783FF #F0884D #7863FF #60C42D #00C9C9               跳着取，色差大
+柱状图(单系列) #1783FF 一色到底                                       同色不同值
+折线图(≤3线)   #1783FF #F0884D #60C42D                                蓝/橙/绿，经典三色
+折线图(≤5线)   #1783FF #F0884D #7863FF #60C42D #D580FF               色相间隔大
+饼图(≤6块)     #1783FF #00C9C9 #F0884D #D580FF #7863FF #60C42D      白色描边2px
+面积图          #1783FF + opacity 0.25                                 单色渐透明
+热力图          蓝色系9阶: #8accff→#001d7e                            单色渐深
+散点图(分组)    #1783FF #F0884D #7863FF #60C42D                       大点6px+0.7透明
+涨跌/正负       #30BF78(正) #F4664A(负)                               语义色
+仪表盘KPI       #30BF78(好) #FAAD14(中) #F4664A(差)                   红绿灯三色
+```
+
+### 6.01 "三色法则"（最简配色法）
+
+**非专业用户只需记住：一张图最好只用 3 种颜色。** 这是设计界公认的安全数量。
+
+推荐的三色组合（经过色彩和谐度验证）：
+```
+组合 1（经典）: #1783FF  #F0884D  #60C42D   蓝/橙/绿 — 最通用
+组合 2（冷调）: #1783FF  #7863FF  #00C9C9   蓝/靛/青 — 科技感
+组合 3（暖调）: #F0884D  #D580FF  #FF80CA   橙/紫/粉 — 亲和力
+组合 4（对比）: #1783FF  #F4664A  #60C42D   蓝/红/绿 — 强对比
+组合 5（素雅）: #2491B3  #BD8F24  #8C8C8C   蓝绿/棕/灰 — 报告风
+```
+
+**用法**：用户说"随便给我配个色"时，直接输出组合 1。
+
+---
+
+## 第七部分：输出规范
+
+### 输出模板（严格遵循）
+
+```
+## 配色方案
+
+[1~2 句话：为什么选这个色板类型和体系]
+
+### 色值
+
+| 数据项 | 色值 | 色名 |
+|--------|------|------|
+| ...    | ...  | ...  |
+
+语义色：成功 #30BF78 / 错误 #F4664A（如适用）
+
+### 代码
+
+​```[language]
+[完整可运行的配置代码，所有色值为实际 HEX 值，无占位符]
+​```
+
+### 图表适配建议
+
+[针对具体图表类型的线宽/透明度/描边等参数建议，参照 2.2 节]
+
+### 使用建议
+
+[1~3 条配色搭配技巧]
+
+📊 已生成预览文件 `dataviz-preview.html`，双击即可在浏览器中查看配色效果（完全离线可用，支持浅色/暗色切换）。
+```
+
+如涉及特殊场景，按需追加以下章节：
+- **无障碍检查**：红绿冲突[有/无]、替代方案、对比度[达标/不达标]
+- **品牌色适配**：原色、扩展色（主色/辅助/对比/浅变体/深变体/中性色）、白底对比度
+- **维度-颜色映射表**：维度名→色值→全局一致✓（仪表盘场景）
+- **Design Token**：`:root { --chart-c1:...; }` 形式的 CSS 自定义属性
+
+---
+
+## 第八部分：自检清单
+
+输出前逐条核对：
+
+- [ ] 所有 HEX 色值来自本文件内置数据，无编造；代码中无 `[/* ... */]` 占位符
+- [ ] 分类色板按原始顺序使用；顺序色板所有色阶来自同一色组；发散色板中性色未省略
+- [ ] 浅色/暗色主题组件色正确（对照 2.1 节）；类别数 > 20 时已建议合并
+- [ ] 推荐色 ≤ 7 色（超过已提醒）；相邻色跳着取（间隔≥2）；无纯 RGB 色
+- [ ] 饼图含白色描边；面积图含透明度设置；背景为纯色；暗色模式只变组件色
+- [ ] 品牌色白底对比度 ≥ 3:1；公开展示已检查红绿冲突；仪表盘已输出维度映射表
+- [ ] 输出结构符合第七部分模板格式
+
+---
+
+## 第九部分：完整示例
+
+### 示例 1: 分类 — ECharts 饼图
+
+**用户**: "销售数据饼图，6 个产品类别，ECharts"
+
+**分析**: A=饼图, B=分类, C=6, D=ECharts, E=浅色, F=默认AntV, G=无
+
+## 配色方案
+
+6 个无序产品类别，使用 **AntV 分类色板**前 6 色。色相均匀分布，相邻色明度差异充足。
+
+### 色值
+
+| 数据项 | 色值 | 色名 |
+|--------|------|------|
+| 产品A | `#1783FF` | 蓝 |
+| 产品B | `#00C9C9` | 青 |
+| 产品C | `#F0884D` | 橙 |
+| 产品D | `#D580FF` | 紫 |
+| 产品E | `#7863FF` | 靛 |
+| 产品F | `#60C42D` | 绿 |
+
+### 代码
+
+```javascript
+option = {
+  color: ['#1783FF','#00C9C9','#F0884D','#D580FF','#7863FF','#60C42D'],
+  tooltip: { backgroundColor:'rgba(255,255,255,0.95)', borderColor:'#ccc', textStyle:{color:'#595959'} },
+  legend: { textStyle:{color:'#595959'} },
+  series: [{ type:'pie', radius:['40%','70%'], itemStyle:{borderWidth:2,borderColor:'#fff'}, label:{color:'#595959',fontSize:12}, data:[/*你的数据*/] }],
+};
+```
+
+### 图表适配建议
+
+- 饼图/环形图：白色描边 2px 分隔扇区
+- 标签字号 12px，颜色 #595959
+
+### 使用建议
+
+- 突出某产品时将其放第一位用 `#1783FF`（视觉权重最高）
+- "其他"类别放最后用最末色
+
+---
+
+### 示例 2: 发散 — 相关性矩阵热力图
+
+**用户**: "做一个变量相关性矩阵，值从 -1 到 1，用 ECharts"
+
+**分析**: A=热力图, B=发散, C=连续, D=ECharts, E=浅色, F=默认, G=无
+
+## 配色方案
+
+相关性矩阵是典型的**发散数据**，值围绕 0 向正负两极分布。使用**橙↔靛发散色板**，暖色表示正相关，冷色表示负相关，中心灰色表示无相关。
+
+### 色值
+
+```
+负相关(强) → 负相关(弱) → 无相关 → 正相关(弱) → 正相关(强)
+#d26e35    → #ffa366    → #e5e5e5 → #ad90ff    → #7863ff
+```
+
+### 代码
+
+```javascript
+option = {
+  tooltip: { backgroundColor:'rgba(255,255,255,0.95)', textStyle:{color:'#595959'} },
+  visualMap: { min:-1, max:1, inRange:{ color:['#d26e35','#f0884d','#ffa366','#ffbe7f','#e5e5e5','#c7a8ff','#ad90ff','#9279ff','#7863ff'] }, text:['+1','-1'], textStyle:{color:'#595959'} },
+  xAxis: { type:'category', axisLabel:{color:'#8C8C8C'}, axisLine:{lineStyle:{color:'#BFBFBF'}} },
+  yAxis: { type:'category', axisLabel:{color:'#8C8C8C'}, axisLine:{lineStyle:{color:'#BFBFBF'}} },
+  series: [{ type:'heatmap', label:{show:true,color:'#595959',fontSize:12} }],
+};
+```
+
+### 图表适配建议
+
+- 热力图必须使用连续色板，不可用分类色板
+- 标签显示数值时，深色格用白字 `#ffffff`，浅色格用深字 `#595959`
+
+### 使用建议
+
+- 对角线（自相关=1）可以用统一的深色或灰色淡化
+- 格子间留 1~2px 白边提升可读性
+
+---
+
+### 示例 3: 品牌色匹配 — 仪表盘
+
+**用户**: "我们品牌色是 #FF6B35，做一个销售仪表盘，有柱图、折线图和 KPI 卡片"
+
+**分析**: A=仪表盘(多图), B=分类+语义, D=未指定(默认ECharts), G=品牌色+仪表盘
+
+## 配色方案
+
+以品牌色 `#FF6B35` 为核心，使用 HSL 扩展生成完整配色体系，所有图表统一使用。
+
+### 品牌色适配
+
+- 原色: `#FF6B35` (H=18, S=100%, L=60%)
+- 辅助色: `#FF9B5E` (H=28, S=80%, L=60%)
+- 对比色: `#35C5FF` (H=198, S=70%, L=60%)
+- 浅变体: `#FFD4BF` (H=18, S=40%, L=85%)
+- 深变体: `#993F20` (H=18, S=90%, L=30%)
+- 中性色: `#8C8580` (H=18, S=5%, L=55%)
+- 白底对比度: 3.2:1 ✓ 达标
+
+### 维度-颜色映射表
+
+| 维度 | 色值 | 全局一致 |
+|------|------|---------|
+| 总销售额 | `#FF6B35` (品牌主色) | ✓ |
+| 订单量 | `#35C5FF` (对比色) | ✓ |
+| 客单价 | `#FF9B5E` (辅助色) | ✓ |
+| 同比增长 | `#30BF78` (语义绿) | ✓ |
+| 同比下降 | `#F4664A` (语义红) | ✓ |
+
+### 使用建议
+
+- KPI 卡片的增长/下降用语义色，不用品牌色
+- 所有图表的网格线、轴线、字体统一使用组件样式系统
+- 折线图线宽 2px，柱图无描边
+
+
